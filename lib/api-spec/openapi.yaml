@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bug Bounty AI Assistant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Bug hunting sessions
+  - name: commands
+    description: Command analysis
+  - name: findings
+    description: Vulnerability findings
+  - name: reports
+    description: Bug bounty reports
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,296 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDetail"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sessions/{sessionId}/commands:
+    get:
+      operationId: listCommands
+      tags: [commands]
+      summary: List commands for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Command"
+    post:
+      operationId: analyzeCommand
+      tags: [commands]
+      summary: Submit command output for AI analysis
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandInput"
+      responses:
+        "201":
+          description: Analyzed command
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Command"
+
+  /sessions/{sessionId}/findings:
+    get:
+      operationId: listFindings
+      tags: [findings]
+      summary: List findings for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Findings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Finding"
+    post:
+      operationId: createFinding
+      tags: [findings]
+      summary: Create a finding manually
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FindingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Finding"
+
+  /sessions/{sessionId}/findings/{findingId}:
+    patch:
+      operationId: updateFinding
+      tags: [findings]
+      summary: Update a finding
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: findingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FindingUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Finding"
+    delete:
+      operationId: deleteFinding
+      tags: [findings]
+      summary: Delete a finding
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: findingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sessions/{sessionId}/reports:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate a bug bounty report for a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Generated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List all reports
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /reports/{reportId}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get a report
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteReport
+      tags: [reports]
+      summary: Delete a report
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [sessions]
+      summary: Get overall stats (sessions, findings by severity, reports)
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +328,233 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Session:
+      type: object
+      properties:
+        id:
+          type: integer
+        target:
+          type: string
+        scope:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        findingsCount:
+          type: integer
+        commandsCount:
+          type: integer
+        reportsCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, target, findingsCount, commandsCount, reportsCount, createdAt, updatedAt]
+
+    SessionDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        target:
+          type: string
+        scope:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        commands:
+          type: array
+          items:
+            $ref: "#/components/schemas/Command"
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Finding"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, target, commands, findings, createdAt, updatedAt]
+
+    SessionInput:
+      type: object
+      properties:
+        target:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+        notes:
+          type: string
+      required: [target]
+
+    Command:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        command:
+          type: string
+        output:
+          type: string
+        analysis:
+          type: ["string", "null"]
+        bugFound:
+          type: boolean
+        severity:
+          type: ["string", "null"]
+        vulnerabilityType:
+          type: ["string", "null"]
+        recommendation:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, sessionId, command, output, bugFound, createdAt]
+
+    CommandInput:
+      type: object
+      properties:
+        command:
+          type: string
+          minLength: 1
+        output:
+          type: string
+          minLength: 1
+      required: [command, output]
+
+    Finding:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+        vulnerabilityType:
+          type: string
+        stepsToReproduce:
+          type: ["string", "null"]
+        impact:
+          type: ["string", "null"]
+        recommendation:
+          type: ["string", "null"]
+        commandId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, sessionId, title, description, severity, vulnerabilityType, createdAt, updatedAt]
+
+    FindingInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        severity:
+          type: string
+        vulnerabilityType:
+          type: string
+        stepsToReproduce:
+          type: string
+        impact:
+          type: string
+        recommendation:
+          type: string
+        commandId:
+          type: integer
+      required: [title, description, severity, vulnerabilityType]
+
+    FindingUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+        vulnerabilityType:
+          type: string
+        stepsToReproduce:
+          type: string
+        impact:
+          type: string
+        recommendation:
+          type: string
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        platform:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        severity:
+          type: string
+        target:
+          type: string
+        createdAt:
+          type: string
+      required: [id, sessionId, platform, title, content, severity, target, createdAt]
+
+    ReportInput:
+      type: object
+      properties:
+        platform:
+          type: string
+        findingIds:
+          type: array
+          items:
+            type: integer
+        title:
+          type: string
+      required: [platform]
+
+    Stats:
+      type: object
+      properties:
+        totalSessions:
+          type: integer
+        totalFindings:
+          type: integer
+        totalReports:
+          type: integer
+        findingsBySeverity:
+          type: object
+          properties:
+            critical:
+              type: integer
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+            informational:
+              type: integer
+          required: [critical, high, medium, low, informational]
+        recentFindings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Finding"
+      required: [totalSessions, totalFindings, totalReports, findingsBySeverity, recentFindings]
